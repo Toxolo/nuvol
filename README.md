@@ -1,152 +1,113 @@
-# nuvol
+# Opcions per allotjar el backend (Node.js + Express)
+
+La nostra aplicació multimèdia consta de dues aplicacions:
+- **Frontend**: un reproductor de vídeo en Flutter.
+- **Backend**: una API Express que serveix informació i vídeos.
 
-1. Hosting web tradicional
-🟦 Quin tipus d’hosting ofereixen i si són compatibles amb Node.js?
+Actualment el backend funciona en local, però per fer-lo accessible a altres dispositius cal allotjar-lo en algun servei d’Internet. A continuació s’analitzen diverses opcions reals.
 
-La majoria de hostings web tradicionals (com els que ofereixen moltes empreses barates) estan pensats per a:
+---
+
+## 1. Hosting web tradicional
 
-PHP
+### Quin tipus de hosting ofereixen i si són compatibles amb Node.js?
+Els hostings tradicionals estan pensats per a:
+- PHP  
+- WordPress  
+- MySQL  
+- Arxius estàtics  
 
-MySQL
+La majoria **no són compatibles amb Node.js**, o si ho són, tenen restriccions molt fortes i no estan dissenyats per a aplicacions que necessiten processos persistents.
 
-WordPress
+### Limitacions habituals
+- Recursos molt limitats (CPU i RAM).
+- No permeten processos en execució contínua (com Express).
+- No permeten instal·lar dependències del sistema.
+- Limitacions de mida i velocitat de transferència.
+- Impossible configurar ports, firewall o serveis addicionals.
+- Mala gestió de vídeos grans o streaming.
 
-Pujada d’arxius via FTP
+### Quan és una mala idea usar-los per un backend de vídeo?
+- Quan el backend serveix fitxers grans.
+- Quan necessites streaming de vídeo o `range requests`.
+- Quan necessites Node.js funcionant 24/7.
+- Quan preveus un nombre moderat o alt d’usuaris.
 
-Per tant:
+**Conclusió:** No és adequat per a un backend Express que serveix vídeo.
 
-La majoria NO són compatibles amb aplicacions Node.js.
+---
 
-Alguns ofereixen Node.js add-ons, però solen ser molt limitats i no estan pensats per a APIs amb streaming de vídeo.
+## 2. VPS (Servidor Virtual Privat)
 
-🟦 Limitacions habituals
+### Què és un VPS?
+Un VPS és un servidor virtual amb:
+- Un sistema operatiu complet (normalment Linux).
+- Accés root.
+- Possibilitat d’instal·lar Node.js, Docker, Nginx, etc.
 
-Els hostings compartits solen tindre:
+És com tindre un servidor personalitzat però més barat i escalable.
 
-Recursos limitats (CPU, RAM).
+### Proveïdors coneguts
+- Hetzner  
+- OVH  
+- Ionos  
+- Linode  
+- DigitalOcean  
+- Vultr, Scaleway, AWS Lightsail  
 
-No permeten processos persistents (tu servidor Express ha de morir quan s’acaba la petició).
+### Responsabilitats si utilitzes un VPS
+En un VPS **tu ets l’administrador**, per tant has de gestionar:
 
-No pots instal·lar dependències del sistema (FFmpeg, Node 18, MongoDB…).
+**Seguretat**
+- Configurar firewall (UFW).
+- Activar SSH segur.
+- Instal·lar certificats HTTPS amb Let’s Encrypt.
 
-No tens control del servidor (no pots obrir ports, configurar firewall, etc.).
+**Instal·lació i configuració**
+- Node.js  
+- Nginx / Caddy  
+- PM2 o Docker  
+- Base de dades  
 
-Velocitat de disc baixa → afecta al streaming de vídeo.
+**Manteniment**
+- Actualitzacions del sistema.
+- Monitorització (CPU, RAM, disc).
+- Escalabilitat segons el creixement del projecte.
 
-🟦 En quins casos seria una mala idea usar-los per a un backend de vídeo?
+**Avantatge:** control total, bon preu, ideal per APIs i vídeos.  
+**Inconvenient:** requereix coneixements tècnics.
 
-Seria una mala idea quan:
+---
 
-El backend ha de servir fitxers de vídeo grans, perquè aquests hostings:
+## 3. Servidors dedicats
 
-Tenen limitacions de grandària d’arxius.
+### Diferència entre VPS i servidor dedicat
+| Aspecte | VPS | Servidor dedicat |
+|--------|------|------------------|
+| Hardware | Compartit (virtual) | Exclusiu (físic només per a tu) |
+| Preu | Baix-mitjà | Alt |
+| Rendiment | Bo | Molt alt i constant |
+| Control | Alt | Total |
+| Escalabilitat | Mitjana | Reduïda (hardware fix) |
 
-Tenen velocitat de transferència baixa.
+### Quan és necessari un servidor propi?
+- Si tens milers d’usuaris simultanis.
+- Si fas streaming intensiu o transcodificació (FFmpeg).
+- Si necessites xarxa molt ràpida (1–10 Gbps).
+- Si tens requeriments empresarials estrictes.
 
-Poden limitar peticions llargues (timeouts).
+Per a un projecte mitjà, **un VPS és suficient**.
 
-Necessites Node.js corrent 24/7 amb control total del procés.
+---
 
-Necessites streaming adaptatiu, range requests o processament de video.
+## Conclusió
 
-Conclusió: Un hosting tradicional NO és apropiat per a un backend Express que serveix vídeo a altres dispositius.
+| Opció | Recomanada? | Motiu |
+|-------|-------------|--------|
+| **Hosting tradicional** | ❌ No | No apte per Node.js ni streaming. |
+| **VPS** | ⭐ Sí | Ideal per a APIs i vídeo, amb bon preu i control total. |
+| **Servidor dedicat** | ⚠️ Només projectes grans | Més rendiment però cost elevat. |
 
-2. VPS (Servidor Virtual Privat)
-🟦 Què és un VPS?
+---
 
-Un VPS és un servidor virtual creat dins d’un servidor físic més gran.
-T’ofereix:
-
-Sistema operatiu complet (normalment Linux).
-
-Accés root.
-
-Possibilitat d’instal·lar el que vulgues (Node.js, Docker, Nginx…).
-
-És com tindre un mini-servidor personal en Internet.
-
-🟦 Proveïdors coneguts
-
-Els més populars són:
-
-Hetzner
-
-OVHcloud
-
-Ionos
-
-Linode
-
-DigitalOcean
-
-Altres: Vultr, Scaleway, AWS Lightsail.
-
-🟦 Responsabilitats si tries un VPS
-
-Tu ho controles tot. Això vol dir també que tu ho configures i mantens tot:
-
-✔ Seguretat del servidor
-
-Configurar firewall (UFW).
-
-Actualitzar el sistema.
-
-Bloquejar login per SSH amb contrasenya.
-
-Instal·lar certificats HTTPS (amb Let’s Encrypt).
-
-✔ Administració del backend
-
-Instal·lar Node.js, Nginx, etc.
-
-Configurar processos amb PM2, Docker, Systemd.
-
-Gestionar logs, reinicis, còpies de seguretat.
-
-✔ Manteniment
-
-Aplicar actualitzacions de seguretat.
-
-Monitoritzar l’ús de CPU, disc i memòria.
-
-Escalar el servidor si fa falta.
-
-Avantatge: Preu molt assequible i control total.
-Inconvenient: Requereix més coneixements tècnics.
-
-3. Servidors dedicats
-🟦 Diferència entre VPS i servidor dedicat
-Aspecte	VPS	Servidor dedicat
-Hardware	Compartit (virtual)	Exclusiu (físic només per a tu)
-Preu	Baix-mitjà	Alt
-Rendiment	Bo, però limitat	Molt alt i constant
-Control	Alt	Total
-Escalabilitat	Mitjana	Baixa (cal canviar de servidor físic)
-
-En un servidor dedicat:
-
-Tens tot el hardware per a tu (CPU, RAM, disc).
-
-Perfecte per a càrregues molt altes o streaming intensiu.
-
-🟦 Quan seria necessari un servidor propi?
-
-Pot ser necessari si:
-
-Tens milers d’usuaris reproduint vídeo simultàniament.
-
-El projecte implica transcodificació de vídeo (per exemple amb FFmpeg).
-
-Necessites discos molt ràpids, 10Gbps de xarxa, o CPU potent.
-
-Voleu controlar absolutament tot el stack.
-
-Gestioneu una aplicació d’empresa amb requeriments estrictes.
-
-Per a un projecte “normal” amb un backend Express que serveix vídeos a un nombre limitat d’usuaris, un VPS és més que suficient.
-
-🏁 Conclusió general
-Opció	Recomanada?	Per què
-Hosting web tradicional	❌ No	No apte per Node.js ni streaming.
-VPS	⭐ Millor opció	Bon preu, control complet, ideal per APIs i vídeo.
-Servidor dedicat	⚠️ Només per grans projectes	Car i potent, només necessari si hi ha molta càrrega.
+Si necessites, puc generar també una secció extra per explicar **com desplegar el backend Express** (amb PM2 + Nginx), o un **docker-compose**, o una guia completa d’instal·lació.
